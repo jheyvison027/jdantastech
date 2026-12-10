@@ -19,6 +19,44 @@
   const systemMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   const motionSaved = storage.get("jdantas-motion-preference");
   let reducedMotion = motionSaved === null ? Boolean(systemMotion?.matches) : motionSaved === "reduced";
+  let codeCycleTimer = null;
+  let codeIndex = 0;
+  const codeSnippets = [
+    {
+      filename: "architecture.ts",
+      source: `<span class="code-muted">01</span> <span class="code-key">const</span> <span class="code-name">system</span> = {\n<span class="code-muted">02</span>   <span class="code-key">interface</span>: <span class="code-string">"experiência clara"</span>,\n<span class="code-muted">03</span>   <span class="code-key">services</span>: [<span class="code-string">"API"</span>, <span class="code-string">"dados"</span>],\n<span class="code-muted">04</span>   <span class="code-key">quality</span>: <span class="code-string">"desde o início"</span>,\n<span class="code-muted">05</span>   <span class="code-key">delivery</span>: <span class="code-string">"contínua"</span>\n<span class="code-muted">06</span> };`,
+    },
+    {
+      filename: "api.ts",
+      source: `<span class="code-muted">01</span> <span class="code-key">async function</span> <span class="code-name">handleRequest</span>(input) {\n<span class="code-muted">02</span>   <span class="code-key">const</span> request = <span class="code-key">await</span> validate(input);\n<span class="code-muted">03</span>   <span class="code-key">const</span> result = <span class="code-key">await</span> service.run(request);\n<span class="code-muted">04</span>   <span class="code-key">return</span> response.ok(result);\n<span class="code-muted">05</span> }`,
+    },
+    {
+      filename: "deploy.yml",
+      source: `<span class="code-muted">01</span> <span class="code-key">steps</span>:\n<span class="code-muted">02</span>   - <span class="code-name">name</span>: validar alterações\n<span class="code-muted">03</span>     <span class="code-key">run</span>: npm run check\n<span class="code-muted">04</span>   - <span class="code-name">name</span>: preparar entrega\n<span class="code-muted">05</span>     <span class="code-key">run</span>: npm run build`,
+    },
+  ];
+
+  function showCodeSnippet(index) {
+    const code = document.querySelector("#hero-code");
+    const filename = document.querySelector("#code-filename");
+    const snippet = codeSnippets[index % codeSnippets.length];
+    if (!code || !filename || !snippet) return;
+    code.classList.remove("code-transition");
+    if (!reducedMotion) void code.offsetWidth;
+    code.innerHTML = snippet.source;
+    filename.textContent = snippet.filename;
+    if (!reducedMotion) code.classList.add("code-transition");
+    codeIndex = index % codeSnippets.length;
+  }
+
+  function syncCodeCycle() {
+    window.clearInterval(codeCycleTimer);
+    codeCycleTimer = null;
+    if (reducedMotion || document.hidden || !document.querySelector("#hero-code")) return;
+    codeCycleTimer = window.setInterval(() => {
+      showCodeSnippet(codeIndex + 1);
+    }, 6000);
+  }
 
   function setMotionPreference(reduced, persist = true) {
     reducedMotion = reduced;
@@ -28,6 +66,7 @@
       if (reduced) svg.pauseAnimations?.();
       else svg.unpauseAnimations?.();
     });
+    syncCodeCycle();
     if (persist) storage.set("jdantas-motion-preference", reduced ? "reduced" : "full");
   }
 
@@ -36,6 +75,8 @@
   systemMotion?.addEventListener?.("change", (event) => {
     if (storage.get("jdantas-motion-preference") === null) setMotionPreference(event.matches, false);
   });
+  document.addEventListener("visibilitychange", syncCodeCycle);
+  document.querySelector("[data-code-next]")?.addEventListener("click", () => showCodeSnippet(codeIndex + 1));
 
   // Keep a keyboard user oriented in the small-screen menu.
   function closeMenu({ returnFocus = false } = {}) {

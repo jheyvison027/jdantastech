@@ -18,7 +18,7 @@
 - Não há Google Analytics, pixels ou scripts de publicidade. O site usa
   `localStorage` para guardar a confirmação do aviso e a preferência de
   movimento reduzido. Não há imagens raster.
-- Montserrat, Lato e JetBrains Mono são requisitadas ao Google Fonts.
+- Inter, Playfair Display e JetBrains Mono são requisitadas ao Google Fonts.
   O navegador contata o fornecedor de fontes; validar essa transferência
   e informar o serviço na política aplicável.
 - O provedor de hospedagem pode registrar IP e logs de acesso. O

@@ -13,8 +13,8 @@ node server.cjs
 
 Depois acesse <http://localhost:8000>. Para encerrar, pressione `Ctrl+C` no
 terminal. Também é possível abrir `index.html` diretamente no navegador. As
-fontes Montserrat e Lato são solicitadas ao Google Fonts; o restante dos arquivos
-roda localmente.
+fontes Inter, Playfair Display e JetBrains Mono são solicitadas ao Google Fonts;
+os outros arquivos rodam localmente.
 
 ## Interações
 
